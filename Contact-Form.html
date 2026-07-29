@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Intake — Let's build something</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14110F;
+    --parchment:#FBF6ED;
+    --panel:#F1EADA;
+    --signal:#FF4B1F;
+    --amber:#FFB020;
+    --ink-soft:#6B6255;
+    --line:#DED5C1;
+    --error:#C4341B;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;
+    background:var(--ink);
+    color:var(--parchment);
+    overflow:hidden;
+    padding:26px 0 84px;
+  }
+  .hero-glow{
+    position:absolute;
+    top:-220px; right:-160px;
+    width:640px; height:640px;
+    background:radial-gradient(circle at 40% 40%, var(--signal) 0%, var(--amber) 45%, transparent 72%);
+    filter:blur(60px);
+    opacity:.55;
+    pointer-events:none;
+  }
+  .hero-inner{ position:relative; z-index:1; }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-bottom:52px;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .brand{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .brand span{ color:#B9AFA0; }
+
+  .hero-headline{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(40px,6.6vw,76px);
+    line-height:1.02;
+    letter-spacing:-.02em;
+    margin:0 0 22px;
+    max-width:15ch;
+  }
+  .hero-headline em{
+    font-style:italic;
+    font-weight:500;
+    background:linear-gradient(100deg, var(--amber), var(--signal) 70%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero-sub{
+    font-size:17px;
+    color:#D8CFC0;
+    max-width:46ch;
+    margin:0 0 8px;
+  }
+
+  /* Rotating stamp badge */
+  .stamp{
+    position:absolute;
+    top:18px; right:24px;
+    width:118px; height:118px;
+  }
+  .stamp svg{
+    width:100%; height:100%;
+    animation:spin 16s linear infinite;
+  }
+  .stamp .core{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;
+    color:var(--amber);
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (max-width:640px){
+    .stamp{ position:static; margin-top:28px; width:96px; height:96px; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .stamp svg{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ================= LAYOUT ================= */
+  .layout{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    border-left:1px solid var(--line);
+    border-right:1px solid var(--line);
+    background:var(--parchment);
+    position:relative;
+    margin-top:-40px;
+    z-index:2;
+    box-shadow:0 30px 60px -30px rgba(20,17,15,.35);
+  }
+  @media (max-width:840px){
+    .layout{ grid-template-columns:1fr; margin-top:-24px; }
+  }
+
+  .letterhead{
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    padding:48px 36px;
+  }
+  @media (max-width:840px){
+    .letterhead{ border-right:none; border-bottom:1px solid var(--line); }
+  }
+  .letterhead .kicker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--signal);
+    margin-bottom:14px;
+  }
+  .letterhead h2.panel-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    line-height:1.15;
+    margin:0 0 32px;
+    letter-spacing:-.01em;
+  }
+  .steps{
+    list-style:none;
+    margin:0 0 32px;
+    padding:0;
+    counter-reset:step;
+  }
+  .steps li{
+    counter-increment:step;
+    display:flex;
+    gap:14px;
+    padding:14px 0;
+    border-top:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .steps li:first-child{ border-top:none; }
+  .steps li::before{
+    content:counter(step, decimal-leading-zero);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--signal);
+    flex-shrink:0;
+    padding-top:1px;
+  }
+  .booking{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--signal);
+    display:inline-block;
+    flex-shrink:0;
+    box-shadow:0 0 0 4px rgba(255,75,31,.18);
+  }
+
+  /* ================= FORM PANEL ================= */
+  .formpanel{ padding:48px 40px 56px; }
+  @media (max-width:600px){
+    .formpanel{ padding:36px 22px 44px; }
+    .letterhead{ padding:36px 22px; }
+  }
+  .formpanel h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0 0 28px;
+    letter-spacing:-.01em;
+  }
+
+  .field{ border-top:1px solid var(--line); padding:18px 0; }
+  .field:last-of-type{ border-bottom:1px solid var(--line); }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+  .field-row .field{ border-top:none; padding-top:0; }
+  @media (max-width:520px){ .field-row{ grid-template-columns:1fr; } }
+
+  label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:9px;
+  }
+  label .opt{ text-transform:none; letter-spacing:0; color:#B4AD9C; font-family:'Inter',sans-serif; }
+
+  input[type="text"], input[type="email"], select, textarea{
+    width:100%;
+    border:none;
+    border-bottom:1px solid transparent;
+    background:transparent;
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    color:var(--ink);
+    padding:5px 4px 9px;
+    outline:none;
+    appearance:none;
+    -webkit-appearance:none;
+    border-radius:3px 3px 0 0;
+    transition:background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6255' stroke-width='1.4' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 2px center;
+    padding-right:20px;
+    cursor:pointer;
+  }
+  textarea{ resize:vertical; min-height:100px; line-height:1.55; }
+  input::placeholder, textarea::placeholder{ color:#B4AD9C; }
+
+  input:focus, select:focus, textarea:focus{
+    border-bottom:1.5px solid var(--signal);
+    background:rgba(255,75,31,.05);
+    box-shadow:0 10px 18px -14px rgba(255,75,31,.5);
+  }
+
+  .field.has-error input, .field.has-error select, .field.has-error textarea{
+    border-bottom:1.5px solid var(--error);
+  }
+  .errmsg{ display:none; font-size:12.5px; color:var(--error); margin-top:8px; }
+  .field.has-error .errmsg{ display:block; }
+
+  .submit-row{ display:flex; align-items:center; gap:18px; margin-top:32px; flex-wrap:wrap; }
+  button.submit{
+    position:relative;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--parchment);
+    border:none;
+    padding:16px 30px;
+    cursor:pointer;
+    background:linear-gradient(100deg, var(--signal), var(--amber) 140%);
+    background-size:160% 100%;
+    background-position:0% 0%;
+    transition:background-position .35s ease, transform .15s ease, box-shadow .25s ease;
+    box-shadow:0 12px 24px -12px rgba(255,75,31,.55);
+  }
+  button.submit:hover{ background-position:100% 0%; transform:translateY(-1px); }
+  button.submit:active{ transform:translateY(0); }
+  button.submit:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+  button.submit:disabled{
+    background:#C9C1B1; box-shadow:none; cursor:not-allowed; transform:none;
+  }
+  .submit-note{ font-size:12.5px; color:var(--ink-soft); }
+
+  /* Success state */
+  .success{ display:none; padding:8px 0 4px; }
+  .success.show{ display:block; }
+  .success .mark{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--signal);
+    margin-bottom:14px;
+  }
+  .success h2{ font-family:'Fraunces',serif; font-weight:600; font-size:26px; margin:0 0 12px; }
+  .success p{ color:var(--ink-soft); font-size:14.5px; max-width:38ch; }
+
+  .formfields.hide{ display:none; }
+
+  @media (prefers-reduced-motion:no-preference){
+    .hero-inner > *{ animation:rise .6s ease both; }
+    .hero-headline{ animation-delay:.05s; }
+    .hero-sub{ animation-delay:.15s; }
+    @keyframes rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  }
+
+  .foot{
+    padding:26px 0 44px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.04em;
+    color:#B4AD9C;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="wrap hero-inner">
+    <div class="topbar">
+      <div class="brand">Your Name <span>· Freelance Product Designer</span></div>
+    </div>
+
+    <h1 class="hero-headline">Let's build <em>something</em> worth shipping.</h1>
+    <p class="hero-sub">Tell me what you're working on below. I read every inquiry myself and reply with real next steps — no forms disappearing into a queue.</p>
+
+    <div class="stamp" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <path id="stampCircle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="none" stroke="#3A332B" stroke-width="1"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#FFB020" stroke-width="1" stroke-dasharray="2 4"/>
+        <text font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="2" fill="#FBF6ED">
+          <textPath href="#stampCircle" startOffset="0%">OPEN FOR PROJECTS &#9679; OPEN FOR PROJECTS &#9679;</textPath>
+        </text>
+      </svg>
+      <div class="core">EST. 2020</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="layout">
+
+    <aside class="letterhead">
+      <div class="kicker">Project intake</div>
+      <h2 class="panel-title">Here's what happens after you hit send.</h2>
+
+      <ol class="steps">
+        <li>You submit the brief, with as much detail as you can.</li>
+        <li>I'll reply within 1 business day, usually sooner.</li>
+        <li>If it's a fit, you'll get a written proposal within the week.</li>
+      </ol>
+
+      <div class="booking"><span class="dot"></span>Currently booking for March</div>
+    </aside>
+
+    <section class="formpanel">
+
+      <div class="formfields" id="formfields">
+        <h2>Project brief</h2>
+        <form id="intakeForm" novalidate>
+
+          <div class="field-row">
+            <div class="field" data-field="name">
+              <label for="name">Your name</label>
+              <input type="text" id="name" name="name" placeholder="Jordan Reyes" autocomplete="name">
+              <div class="errmsg">Enter your name.</div>
+            </div>
+            <div class="field" data-field="email">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="jordan@company.com" autocomplete="email">
+              <div class="errmsg">Enter a valid email.</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" data-field="company">
+              <label for="company">Company <span class="opt">(optional)</span></label>
+              <input type="text" id="company" name="company" placeholder="Acme Co.">
+            </div>
+            <div class="field" data-field="projectType">
+              <label for="projectType">Project type</label>
+              <select id="projectType" name="projectType">
+                <option value="" disabled selected>Choose one</option>
+                <option>Brand identity</option>
+                <option>Website design</option>
+                <option>Product / UI design</option>
+                <option>E-commerce build</option>
+                <option>Ongoing / retainer work</option>
+                <option>Something else</option>
+              </select>
+              <div class="errmsg">Select a project type.</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" data-field="budget">
+              <label for="budget">Budget range</label>
+              <select id="budget" name="budget">
+                <option value="" disabled selected>Choose one</option>
+                <option>Under $1,000</option>
+                <option>$1,000 &ndash; $3,000</option>
+                <option>$3,000 &ndash; $7,500</option>
+                <option>$7,500+</option>
+                <option>Not sure yet</option>
+              </select>
+              <div class="errmsg">Select a budget range.</div>
+            </div>
+            <div class="field" data-field="timeline">
+              <label for="timeline">Timeline</label>
+              <select id="timeline" name="timeline">
+                <option value="" disabled selected>Choose one</option>
+                <option>ASAP</option>
+                <option>Within a month</option>
+                <option>1&ndash;3 months</option>
+                <option>Flexible / exploring</option>
+              </select>
+              <div class="errmsg">Select a timeline.</div>
+            </div>
+          </div>
+
+          <div class="field" data-field="details">
+            <label for="details">Project details</label>
+            <textarea id="details" name="details" placeholder="What are you building, and what does success look like?"></textarea>
+            <div class="errmsg">Add a few details so I can prep a useful reply.</div>
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="submit" id="submitBtn">Send inquiry</button>
+            <span class="submit-note" id="submitNote"></span>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="success" id="successState">
+        <div class="mark">Sent &mdash; FORM N&ordm; 001</div>
+        <h2>Got it, thank you.</h2>
+        <p>Your brief is on my desk. I'll reply within 1 business day &mdash; keep an eye on your inbox.</p>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<div class="foot">&copy; <span id="year"></span> Your Name &mdash; All inquiries reviewed personally</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// ---------------------------------------------------------------
+// REPLACE THIS with your n8n Production webhook URL (from WF1's
+// "New Lead Webhook" node) before publishing this page.
+// ---------------------------------------------------------------
+const WEBHOOK_URL = "https://bathrooms-rfc-huntington-assist.trycloudflare.com/webhook-test/new-lead";
+
+const form = document.getElementById('intakeForm');
+const submitBtn = document.getElementById('submitBtn');
+const submitNote = document.getElementById('submitNote');
+const formfields = document.getElementById('formfields');
+const successState = document.getElementById('successState');
+
+function setError(fieldName, on){
+  const el = form.querySelector(`[data-field="${fieldName}"]`);
+  if(el) el.classList.toggle('has-error', on);
+}
+
+function validate(data){
+  let ok = true;
+  if(!data.name.trim()){ setError('name', true); ok = false; } else setError('name', false);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim());
+  if(!emailOk){ setError('email', true); ok = false; } else setError('email', false);
+  if(!data.projectType){ setError('projectType', true); ok = false; } else setError('projectType', false);
+  if(!data.budget){ setError('budget', true); ok = false; } else setError('budget', false);
+  if(!data.timeline){ setError('timeline', true); ok = false; } else setError('timeline', false);
+  if(!data.details.trim() || data.details.trim().length < 10){ setError('details', true); ok = false; } else setError('details', false);
+  return ok;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = {
+    name: form.name.value,
+    email: form.email.value,
+    company: form.company.value,
+    projectType: form.projectType.value,
+    budget: form.budget.value,
+    timeline: form.timeline.value,
+    details: form.details.value,
+    source: "Website contact form",
+    submittedAt: new Date().toISOString()
+  };
+
+  if(!validate(data)){
+    submitNote.textContent = "Check the highlighted fields.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending…";
+  submitNote.textContent = "";
+
+  try{
+    await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    formfields.classList.add('hide');
+    successState.classList.add('show');
+  }catch(err){
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Send inquiry";
+    submitNote.textContent = "Something went wrong — please try again or email me directly.";
+  }
+});
+</script>
+
+</body>
+</html>

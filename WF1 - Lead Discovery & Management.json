@@ -1,0 +1,453 @@
+{
+  "name": "WF1 - Lead Discovery & Management",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SETUP — WF1 Lead Management\n\n1. Webhook node: copy its Production URL into your contact form / Typeform. This is the sole lead source — no job-board API required.\n2. AI Lead Scoring (Groq): add a 'Groq API Auth' Header Auth credential with header Authorization: Bearer YOUR_GROQ_KEY (get a free key at console.groq.com).\n3. Google Sheets 'Log Qualified Lead': now stores the FULL brief (Company, ProjectType, Budget, Timeline, Details, Category) — not just Name/Contact/Source/Score. Update your Leads sheet's header row to match these 12 columns: Name, Contact, Company, ProjectType, Budget, Timeline, Details, Source, Score, Category, Status, CreatedDate.\n4. Gmail node: connect your Gmail account (OAuth2) via Credentials.\n5. HTTP Request node: auto-forwards the qualified lead to WF2 so proposals get real context. Replace its URL with WF2's real Production webhook URL before going live — see the note on that node.",
+        "height": 340,
+        "width": 400
+      },
+      "id": "7513565e-77c4-4b05-8a02-f4b97a518824",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "options": {}
+      },
+      "id": "a912ec2f-5df8-4c2a-8f00-459707b93cdc",
+      "name": "New Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        928
+      ],
+      "webhookId": "501a8ad9-dfbf-4270-9283-d6014c35006c"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You score freelance leads. Reply ONLY with JSON: {\\\"score\\\": 0-100, \\\"category\\\": \\\"string\\\"}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Lead details: Name:{{ $json.body.name }} , Company: {{ $json.body.company }},Email:{{ $json.body.email }}, Type: {{ $json.body.projectType }}, Budget:{{ $json.body.budget }} , Timeline: {{ $json.body.timeline }}, Details: {{ $json.body.details }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "65d30295-372e-4057-a738-98776edabccc",
+      "name": "AI Lead Scoring",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1872,
+        928
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "V5AGSe3tJsnV2gUE",
+          "name": "E-Signature API Auth"
+        },
+        "groqApi": {
+          "id": "iwJFRDt0Sw2oiSp2",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ JSON.parse($json.choices[0].message.content).score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c3b4b039-c84c-43a8-84f0-52ec7a613d0b",
+      "name": "Qualified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        928
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1boTIQAtBANcnXoauDWrmw1RPIn57a6BX3AmFVRDwvmM",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('New Lead Webhook').item.json.body.name }}",
+            "Contact": "={{ $('New Lead Webhook').item.json.body.email }}",
+            "Company": "={{ $('New Lead Webhook').item.json.body.company }}",
+            "ProjectType": "={{ $('New Lead Webhook').item.json.body.projectType }}",
+            "Budget": "={{ $('New Lead Webhook').item.json.body.budget }}",
+            "Timeline": "={{ $('New Lead Webhook').item.json.body.timeline }}",
+            "Details": "={{ $('New Lead Webhook').item.json.body.details }}",
+            "Source": "={{ $('New Lead Webhook').item.json.body.source }}",
+            "Score": "={{ JSON.parse($json.choices[0].message.content).score }}",
+            "Category": "={{ JSON.parse($json.choices[0].message.content).category }}",
+            "Status": "New",
+            "CreatedDate": "={{ $('New Lead Webhook').item.json.body.submittedAt.replace('T', ' ').substring(0, 19) }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ProjectType",
+              "displayName": "ProjectType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Details",
+              "displayName": "Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CreatedDate",
+              "displayName": "CreatedDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7b98ddd3-cba1-4b23-bfc0-7ed0b7dd2a44",
+      "name": "Log Qualified Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2320,
+        832
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Contact }}",
+        "subject": "Thanks for reaching out!",
+        "message": "=Hi {{ $json.Name }} ,\n\nThanks for your inquiry — I'll review your project details and follow up with a proposal shortly.\n\nBest,\nYour Freelancer",
+        "options": {}
+      },
+      "id": "baef9288-93b0-4eb7-9788-9823670d7109",
+      "name": "Send Acknowledgment",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2544,
+        928
+      ],
+      "webhookId": "6690b85e-2237-4e13-b676-b966f0288bdc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pjVbyh0H8pQQ8y4l",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9d68cd99-a6c7-417f-909b-851c0d1bbf1d",
+      "name": "Skip (Low Score)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bathrooms-rfc-huntington-assist.trycloudflare.com/webhook-test/proposal-trigger",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Name",
+              "value": "={{ $json.Name }}"
+            },
+            {
+              "name": "Contact",
+              "value": "={{ $json.Contact }}"
+            },
+            {
+              "name": "Source",
+              "value": "={{ $json.Source }}"
+            },
+            {
+              "name": "Score",
+              "value": "={{ $json.Score }}"
+            },
+            {
+              "name": "Status",
+              "value": "={{ $json.Status }}"
+            },
+            {
+              "name": "CreatedDate",
+              "value": "={{ $json.CreatedDate }}"
+            },
+            {
+              "name": "company",
+              "value": "={{ $json.Company }}"
+            },
+            {
+              "name": "projectType",
+              "value": "={{ $json.ProjectType }}"
+            },
+            {
+              "name": "budget",
+              "value": "={{ $json.Budget }}"
+            },
+            {
+              "name": "timeline",
+              "value": "={{ $json.Timeline }}"
+            },
+            {
+              "name": "details",
+              "value": "={{ $json.Details }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2544,
+        736
+      ],
+      "id": "e2230f45-8692-4b08-afd0-4998284cf105",
+      "name": "HTTP Request",
+      "notes": "IMPORTANT: this URL is currently a temporary 'webhook-test' tunnel URL — it will stop working once that test session/tunnel ends. Replace it with WF2's real PRODUCTION webhook URL (path /webhook/proposal-trigger, not /webhook-test/...) once WF2 is activated. If self-hosting via a Cloudflare quick tunnel, this URL also changes every time the tunnel restarts."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "New Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Scoring": {
+      "main": [
+        [
+          {
+            "node": "Qualified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified?": {
+      "main": [
+        [
+          {
+            "node": "Log Qualified Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (Low Score)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Qualified Lead": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "37168d29-6e1f-4a67-9e40-cb7638e02fb7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
+  },
+  "nodeGroups": [],
+  "id": "kPkl8SHrNRo3dXyJ",
+  "tags": []
+}

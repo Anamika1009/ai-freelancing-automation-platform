@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share your feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14110F;
+    --parchment:#FBF6ED;
+    --panel:#F1EADA;
+    --signal:#FF4B1F;
+    --amber:#FFB020;
+    --ink-soft:#6B6255;
+    --line:#DED5C1;
+    --error:#C4341B;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;
+    background:var(--ink);
+    color:var(--parchment);
+    overflow:hidden;
+    padding:26px 0 70px;
+  }
+  .hero-glow{
+    position:absolute;
+    top:-200px; left:-140px;
+    width:520px; height:520px;
+    background:radial-gradient(circle at 40% 40%, var(--signal) 0%, var(--amber) 45%, transparent 72%);
+    filter:blur(60px);
+    opacity:.5;
+    pointer-events:none;
+  }
+  .hero-inner{ position:relative; z-index:1; }
+  .brand{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding-bottom:44px;
+  }
+  .brand span{ color:#B9AFA0; }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--amber);
+    border:1px dashed rgba(255,176,32,.5);
+    padding:6px 12px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  .badge .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--amber);
+  }
+
+  .hero-headline{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(32px,5.2vw,52px);
+    line-height:1.06;
+    letter-spacing:-.02em;
+    margin:0 0 16px;
+    max-width:16ch;
+  }
+  .hero-headline em{
+    font-style:italic;
+    font-weight:500;
+    background:linear-gradient(100deg, var(--amber), var(--signal) 70%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero-sub{
+    font-size:16px;
+    color:#D8CFC0;
+    max-width:46ch;
+    margin:0;
+  }
+
+  @media (prefers-reduced-motion:no-preference){
+    .hero-inner > *{ animation:rise .6s ease both; }
+    .hero-headline{ animation-delay:.05s; }
+    .hero-sub{ animation-delay:.15s; }
+    @keyframes rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  }
+
+  /* ================= FORM CARD ================= */
+  .card{
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:4px;
+    margin-top:-40px;
+    position:relative;
+    z-index:2;
+    box-shadow:0 30px 60px -30px rgba(20,17,15,.35);
+    padding:44px 40px 48px;
+  }
+  @media (max-width:600px){ .card{ padding:32px 22px 40px; } }
+
+  .card h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:20px;
+    margin:0 0 26px;
+    letter-spacing:-.01em;
+  }
+
+  .field{ border-top:1px solid var(--line); padding:18px 0; }
+  .field:last-of-type{ border-bottom:1px solid var(--line); }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+  .field-row .field{ border-top:none; padding-top:0; }
+  @media (max-width:520px){ .field-row{ grid-template-columns:1fr; } }
+
+  label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:9px;
+  }
+
+  input[type="text"], textarea{
+    width:100%;
+    border:none;
+    border-bottom:1px solid transparent;
+    background:transparent;
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    color:var(--ink);
+    padding:5px 4px 9px;
+    outline:none;
+    appearance:none;
+    -webkit-appearance:none;
+    border-radius:3px 3px 0 0;
+    transition:background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  textarea{ resize:vertical; min-height:120px; line-height:1.55; }
+  input::placeholder, textarea::placeholder{ color:#B4AD9C; }
+  input:focus, textarea:focus{
+    border-bottom:1.5px solid var(--signal);
+    background:rgba(255,75,31,.05);
+    box-shadow:0 10px 18px -14px rgba(255,75,31,.5);
+  }
+
+  .field.has-error input, .field.has-error textarea{ border-bottom:1.5px solid var(--error); }
+  .errmsg{ display:none; font-size:12.5px; color:var(--error); margin-top:8px; }
+  .field.has-error .errmsg{ display:block; }
+
+  /* Rating */
+  .rating{ display:flex; gap:8px; }
+  .rating button{
+    background:none; border:1px solid var(--line); border-radius:50%;
+    width:38px; height:38px;
+    font-size:16px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    transition:all .15s ease;
+  }
+  .rating button.active{
+    background:var(--signal);
+    border-color:var(--signal);
+    color:var(--parchment);
+  }
+
+  /* Checkbox */
+  .check-row{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding-top:2px;
+  }
+  .check-row input[type="checkbox"]{
+    width:18px; height:18px;
+    margin-top:2px;
+    accent-color:var(--signal);
+    flex-shrink:0;
+  }
+  .check-row label{
+    text-transform:none;
+    letter-spacing:0;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    margin-bottom:0;
+  }
+
+  .submit-row{ display:flex; align-items:center; gap:18px; margin-top:32px; flex-wrap:wrap; }
+  button.submit{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--parchment);
+    border:none;
+    padding:16px 30px;
+    cursor:pointer;
+    background:linear-gradient(100deg, var(--signal), var(--amber) 140%);
+    background-size:160% 100%;
+    background-position:0% 0%;
+    transition:background-position .35s ease, transform .15s ease, box-shadow .25s ease;
+    box-shadow:0 12px 24px -12px rgba(255,75,31,.55);
+  }
+  button.submit:hover{ background-position:100% 0%; transform:translateY(-1px); }
+  button.submit:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+  button.submit:disabled{ background:#C9C1B1; box-shadow:none; cursor:not-allowed; transform:none; }
+  .submit-note{ font-size:12.5px; color:var(--ink-soft); }
+
+  .success{ display:none; padding:8px 0 4px; }
+  .success.show{ display:block; }
+  .success .mark{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--signal);
+    margin-bottom:14px;
+  }
+  .success h2{ font-family:'Fraunces',serif; font-weight:600; font-size:24px; margin:0 0 12px; }
+  .success p{ color:var(--ink-soft); font-size:14.5px; max-width:40ch; }
+
+  .formfields.hide{ display:none; }
+
+  .foot{
+    padding:26px 0 44px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.04em;
+    color:#B4AD9C;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="wrap hero-inner">
+    <div class="brand">Your Name <span>· Freelance Product Designer</span></div>
+    <div class="badge"><span class="dot"></span>Project wrapped</div>
+    <h1 class="hero-headline">How was working <em>together?</em></h1>
+    <p class="hero-sub">Your feedback helps future clients understand what it's like to work with me — and takes less than two minutes.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+
+    <div class="formfields" id="formfields">
+      <h2>Share your feedback</h2>
+      <form id="testimonialForm" novalidate>
+
+        <div class="field-row">
+          <div class="field" data-field="clientName">
+            <label for="clientName">Your name</label>
+            <input type="text" id="clientName" name="clientName" placeholder="Jordan Reyes" autocomplete="name">
+            <div class="errmsg">Enter your name.</div>
+          </div>
+          <div class="field" data-field="projectName">
+            <label for="projectName">Project name</label>
+            <input type="text" id="projectName" name="projectName" placeholder="Acme Co. website redesign">
+            <div class="errmsg">Enter the project name.</div>
+          </div>
+        </div>
+
+        <div class="field" data-field="rating">
+          <label>How would you rate the experience?</label>
+          <div class="rating" id="ratingGroup">
+            <button type="button" data-value="1">1</button>
+            <button type="button" data-value="2">2</button>
+            <button type="button" data-value="3">3</button>
+            <button type="button" data-value="4">4</button>
+            <button type="button" data-value="5">5</button>
+          </div>
+          <div class="errmsg">Pick a rating from 1 to 5.</div>
+        </div>
+
+        <div class="field" data-field="testimonialText">
+          <label for="testimonialText">Your testimonial</label>
+          <textarea id="testimonialText" name="testimonialText" placeholder="What was it like working together? What stood out about the result?"></textarea>
+          <div class="errmsg">Add a few sentences so it's useful to share.</div>
+        </div>
+
+        <div class="field" data-field="permission" style="border-bottom:none;">
+          <div class="check-row">
+            <input type="checkbox" id="permission" name="permission">
+            <label for="permission">I'm okay with this being shared publicly on the freelancer's website and portfolio.</label>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="submit" id="submitBtn">Send feedback</button>
+          <span class="submit-note" id="submitNote"></span>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="success" id="successState">
+      <div class="mark">Received — thank you</div>
+      <h2>That means a lot.</h2>
+      <p>Thanks for taking the time. Wishing you the best with the project going forward!</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="foot">&copy; <span id="year"></span> Your Name &mdash; Thank you for your business</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Updated to Production Webhook URL with no-cors mode to prevent browser blocking
+const WEBHOOK_URL = "https://bathrooms-rfc-huntington-assist.trycloudflare.com/webhook/testimonial-submitted";
+
+const form = document.getElementById('testimonialForm');
+const submitBtn = document.getElementById('submitBtn');
+const submitNote = document.getElementById('submitNote');
+const formfields = document.getElementById('formfields');
+const successState = document.getElementById('successState');
+const ratingGroup = document.getElementById('ratingGroup');
+
+let selectedRating = 0;
+ratingGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  selectedRating = parseInt(btn.dataset.value, 10);
+  [...ratingGroup.children].forEach(b => b.classList.toggle('active', parseInt(b.dataset.value, 10) <= selectedRating));
+  setError('rating', false);
+});
+
+function setError(fieldName, on){
+  const el = form.querySelector(`[data-field="${fieldName}"]`);
+  if(el) el.classList.toggle('has-error', on);
+}
+
+function validate(data){
+  let ok = true;
+  if(!data.clientName.trim()){ setError('clientName', true); ok = false; } else setError('clientName', false);
+  if(!data.projectName.trim()){ setError('projectName', true); ok = false; } else setError('projectName', false);
+  if(!data.rating){ setError('rating', true); ok = false; } else setError('rating', false);
+  if(!data.testimonialText.trim() || data.testimonialText.trim().length < 10){ setError('testimonialText', true); ok = false; } else setError('testimonialText', false);
+  return ok;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = {
+    clientName: form.clientName.value,
+    projectName: form.projectName.value,
+    rating: selectedRating,
+    testimonialText: form.testimonialText.value,
+    permission: form.permission.checked,
+    submittedAt: new Date().toISOString()
+  };
+
+  if(!validate(data)){
+    submitNote.textContent = "Check the highlighted fields.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending…";
+  submitNote.textContent = "";
+
+  try{
+    await fetch(WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    formfields.classList.add('hide');
+    successState.classList.add('show');
+  }catch(err){
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Send feedback";
+    submitNote.textContent = "Something went wrong — please try again or email me directly.";
+  }
+});
+</script>
+
+</body>
+</html>

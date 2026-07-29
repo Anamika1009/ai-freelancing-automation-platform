@@ -1,0 +1,641 @@
+{
+  "name": "WF4 - Invoicing & Payment Follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SETUP — WF4 Invoicing & Payment Follow-up (PayPal)\n\n1. Webhook 'Milestone Complete': triggered by WF3 or manually when a milestone finishes.\n2. PayPal credential: Settings > Credentials > Add > 'Basic Auth', username = PayPal Client ID, password = PayPal Secret (from developer.paypal.com > Apps & Credentials, Sandbox tab). Name it 'PayPal Client Credentials' — used only by the 'Get PayPal Access Token' node.\n3. The token node exchanges that Basic Auth for a temporary access_token, which the next 3 nodes (Create / Send / Get Payment Link) pass manually as an Authorization header — no OAuth2 credential type required.\n4. Gmail node: connect Gmail account to send the invoice link.\n5. Schedule Trigger 'Daily Payment Check': runs once a day.\n6. Google Sheets 'Get Overdue Invoices': paste your Invoices Sheet ID.\n7. Split In Batches + Gmail: sends one reminder per overdue invoice automatically.\n\nSwitch api-m.sandbox.paypal.com to api-m.paypal.com in all 4 PayPal nodes when going live.",
+        "height": 432,
+        "width": 532
+      },
+      "id": "82d45488-d9e5-4fcb-aac3-9be25696e869",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5648,
+        1408
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "milestone-complete",
+        "options": {}
+      },
+      "id": "69a5b387-ced5-4f6c-ad54-981e129b7dd5",
+      "name": "Milestone Complete Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        6368,
+        1696
+      ],
+      "webhookId": "af4ea54f-bf3a-4bd4-8e32-1ac66a46ea1c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "amount",
+              "type": "string",
+              "value": "={{ String($json.body.milestoneValue || \"\") }}",
+              "id": "7b94ba59-16a9-4170-8d52-f7d8c48b444e"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "value": "USD",
+              "id": "5e4adc7b-f82d-4ba7-aa24-4d6ff08941c6"
+            },
+            {
+              "name": "clientEmail",
+              "type": "string",
+              "value": "={{ $json.body.clientEmail }}",
+              "id": "3f8d1d26-f8fd-45d2-a09e-6d8ded716777"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4647ce85-f1e4-4bee-bb62-57e114350bca",
+      "name": "Calculate Invoice Amount",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6592,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-m.sandbox.paypal.com/v1/oauth2/token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15795b0f-9d88-42f5-851f-67aaa7e0b724",
+      "name": "Get PayPal Access Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6816,
+        1696
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "jbHGuJqVKwMU6gbE",
+          "name": "PayPal Client Credentials"
+        }
+      },
+      "notes": "Basic Auth credential: username = PayPal Client ID, password = PayPal Secret. Returns an access_token used by the 3 nodes that follow."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-m.sandbox.paypal.com/v2/invoicing/invoices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get PayPal Access Token').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"detail\": {\n      \"currency_code\": \"USD\",\n      \"note\": \"Thanks for your business\"\n    },\n    \"status\": \"SENT\",\n    \"primary_recipients\": [\n      {\n        \"billing_info\": {\n          \"email_address\": $('Calculate Invoice Amount').item.json.clientEmail\n        }\n      }\n    ],\n    \"items\": [\n      {\n        \"name\": \"Project milestone\",\n        \"quantity\": \"1\",\n        \"unit_amount\": {\n          \"currency_code\": \"USD\",\n          \"value\": String($json.amount || \"1000\").replace(/[^0-9.]/g, \"\") || \"1000\"\n        }\n      }\n    ]\n  }\n}}",
+        "options": {}
+      },
+      "id": "a01ea8b9-841e-4e1c-ba0a-c7747f60d5b2",
+      "name": "Create Invoice (PayPal)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7040,
+        1696
+      ],
+      "notes": "PayPal Sandbox — swap to api-m.paypal.com when going live."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api-m.sandbox.paypal.com/v2/invoicing/invoices/{{ $json.href.split('/').pop() }}/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get PayPal Access Token').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"send_to_recipient\": true,\n  \"recipient\": {\n    \"billing_info\": {\n      \"email_address\": \"{{ $('Calculate Invoice Amount').item.json.clientEmail }}\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "id": "8c638d9e-43f4-4616-b829-396a07cad8ba",
+      "name": "Send Invoice (PayPal)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7264,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Calculate Invoice Amount').item.json.clientEmail }}",
+        "subject": "Invoice for completed milestone",
+        "message": "=<p>Dear {{ $('Calculate Invoice Amount').item.json.clientName || 'Client' }},</p>\n\n<p>I hope this email finds you well.</p>\n\n<p>We have successfully completed the recent milestone for your project. Please find your invoice and secure payment link below:</p>\n\n<p><a href= \"{{ $('Send Invoice (PayPal)').item.json.href }}\" target=\"_blank\">View and Pay Invoice</a></p>\n<p>If you have any questions or require any adjustments, please feel free to reach out. Thank you for your continued partnership!</p>\n\n<p>Best regards,<br>\nAnamika Prasad</p>",
+        "options": {}
+      },
+      "id": "52e2f6f9-2426-4143-8ed7-2ec35204e5d8",
+      "name": "Send Invoice",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        7712,
+        1600
+      ],
+      "webhookId": "7c4a8af0-f88f-4fe0-9043-24d9eefb3038",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pjVbyh0H8pQQ8y4l",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "id": "0038ee6f-990e-482a-8c70-ce6a6749e3be",
+      "name": "Daily Payment Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        6368,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LLUw7d3K05hcS-I9TORAo3TpKqVgmR1Me6F71Lfot0U",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Overdue"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ede8ff0a-c4e1-4422-aa36-a3fe40e7fcaa",
+      "name": "Get Overdue Invoices",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6592,
+        2096
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "07da05dd-83f6-4bc5-80b1-668fbe1076f7",
+      "name": "Loop Overdue Invoices",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        6816,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.ClientEmail }}",
+        "subject": "Payment reminder",
+        "message": "=Hi, a friendly reminder that invoice {{ $json.InvoiceId }} is overdue. Payment link: {{ $json.PaymentUrl }}",
+        "options": {}
+      },
+      "id": "75320388-f69f-4f4b-bb07-c72dbce210b9",
+      "name": "Send Payment Reminder",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        7040,
+        2016
+      ],
+      "webhookId": "a97fb394-27a2-499f-bf26-9968ff8c343e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pjVbyh0H8pQQ8y4l",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1yte9Z1wZevI13IiBwpIrOD8oE-dbgFdyfD0ai1BBPnU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "AuditLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Event",
+              "displayName": "Event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "43b6996a-3bbd-4f96-ab0b-03de701e4915",
+      "name": "Log Payment Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        7264,
+        2096
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api-m.sandbox.paypal.com/v2/invoicing/invoices/{{ $('Create Invoice (PayPal)').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get PayPal Access Token').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "35376ab7-3207-443e-bd11-2aca755132ba",
+      "name": "Get Payment Link (PayPal)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7488,
+        1696
+      ],
+      "notes": "Returns the invoice object including detail.metadata.recipient_view_url — the hosted payment link sent in the email below."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LLUw7d3K05hcS-I9TORAo3TpKqVgmR1Me6F71Lfot0U",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "InvoiceId": "={{ ($('Send Invoice (PayPal)').item.json.href || '').split('#').pop() }}",
+            "ClientEmail": "={{ $('Calculate Invoice Amount').item.json.clientEmail }}",
+            "Amount": "={{ $('Calculate Invoice Amount').item.json.amount }}",
+            "Status": "Sent",
+            "PaymentUrl": "={{ $('Send Invoice (PayPal)').item.json.href }}",
+            "DueDate": "={{ $now.plus({ days: 14 }).toFormat('yyyy-LL-dd') }}"
+          },
+          "matchingColumns": [
+            "InvoiceId"
+          ],
+          "schema": [
+            {
+              "id": "InvoiceId",
+              "displayName": "InvoiceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ClientEmail",
+              "displayName": "ClientEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PaymentUrl",
+              "displayName": "PaymentUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DueDate",
+              "displayName": "DueDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "94cce339-da23-4b37-8001-fc044731b0d1",
+      "name": "Log Invoice to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        7712,
+        1792
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      },
+      "notes": "Writes the invoice into your Invoices sheet so the daily overdue-check branch below has real data. DueDate defaults to 14 days from send — adjust if you want different payment terms."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Milestone Complete Webhook": {
+      "main": [
+        [
+          {
+            "node": "Calculate Invoice Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Invoice Amount": {
+      "main": [
+        [
+          {
+            "node": "Get PayPal Access Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get PayPal Access Token": {
+      "main": [
+        [
+          {
+            "node": "Create Invoice (PayPal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Invoice (PayPal)": {
+      "main": [
+        [
+          {
+            "node": "Send Invoice (PayPal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Invoice (PayPal)": {
+      "main": [
+        [
+          {
+            "node": "Get Payment Link (PayPal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Payment Check": {
+      "main": [
+        [
+          {
+            "node": "Get Overdue Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Overdue Invoices": {
+      "main": [
+        [
+          {
+            "node": "Loop Overdue Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Overdue Invoices": {
+      "main": [
+        [
+          {
+            "node": "Send Payment Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Payment Reminder": {
+      "main": [
+        [
+          {
+            "node": "Log Payment Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Payment Status": {
+      "main": [
+        [
+          {
+            "node": "Loop Overdue Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Payment Link (PayPal)": {
+      "main": [
+        [
+          {
+            "node": "Send Invoice",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Invoice to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b6db7807-5c05-474c-9d71-26f65a0c0048",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
+  },
+  "nodeGroups": [],
+  "id": "ou7dgScQTAhVEOnM",
+  "tags": []
+}

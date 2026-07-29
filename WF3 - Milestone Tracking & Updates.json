@@ -1,0 +1,460 @@
+{
+  "name": "WF3 - Milestone Tracking & Updates",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SETUP — WF3 Milestone Tracking\n\n1. Schedule Trigger: default runs daily at 8am — adjust as needed.\n2. Google Sheets 'Get Active Projects': paste your Projects Sheet ID.\n3. Switch node: edit due-date thresholds if you want different windows.\n4. Google Calendar: connect account, set target Calendar ID.\n5. Gmail node: connect Gmail account.\n6. The Error Trigger node catches failures from this workflow and logs to the Audit Log sheet — paste your Audit Log Sheet ID there too.",
+        "height": 280,
+        "width": 380
+      },
+      "id": "26ff7f21-57e4-44a5-8e99-0cb57e34be7e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 22,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "id": "8f807d07-b215-489d-a214-8ba33cb1dea0",
+      "name": "Daily Milestone Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZDfVY0EyZ8WoQ8yKQDh_5UnGP-uFeuWjRhlyKT1-3-E",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Projects",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "606bd2f3-7cf8-42fd-8924-9ce247c5ccc5",
+      "name": "Get Active Projects",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        448
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.DaysUntilDue }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    },
+                    "id": "1e5e965d-0a39-409b-b3d8-a1b057cd9e4c"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.DaysUntilDue }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lte"
+                    },
+                    "id": "d5ae07c4-9741-482f-849f-ae36b3b37c08"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Status }}",
+                    "rightValue": "Completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "be3dd4e7-533f-4f80-9118-fd7a449af772"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d00eceaf-0885-4bfd-a0a3-e316e22bea28",
+      "name": "Milestone Status Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1792,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list"
+        },
+        "start": "={{ $now.plus({days: 1}) }}",
+        "end": "={{ $now.plus({days: 1, hours: 1}) }}",
+        "additionalFields": {}
+      },
+      "id": "a0764ed0-8f0c-4de5-9a05-53a1c7fedaef",
+      "name": "Schedule Review Meeting",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        2016,
+        304
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "eYUvCgP6yd3rUT0C",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.ClientEmail }}",
+        "subject": "=Project update: {{ $json.ProjectName }}",
+        "message": "=Hi {{ $json.ClientName }},\n\nQuick update on the {{ $json.ProjectName }} milestone — status: {{ $json.Status }}.\n\nBest,\nYour Freelancer",
+        "options": {}
+      },
+      "id": "7f1033bb-d547-4431-89b7-9bd14e13d8a4",
+      "name": "Send Status Update",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2240,
+        384
+      ],
+      "webhookId": "339554dc-2480-4ccc-8c59-db8af126af5a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pjVbyh0H8pQQ8y4l",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "76b7daf6-47cf-4a5e-9c34-08c0f23f0bb9",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1yte9Z1wZevI13IiBwpIrOD8oE-dbgFdyfD0ai1BBPnU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "AuditLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Workflow": "WF3 - Milestone Tracking",
+            "Event": "Error",
+            "Status": "Failed",
+            "Error": "={{ $json.error.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Event",
+              "displayName": "Event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution",
+              "displayName": "execution",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "09f2fbdb-a197-4fa3-bafc-2a012ddc7c72",
+      "name": "Log Error to Audit Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        816
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "143aca0e-961f-4359-a00b-96db6066542e",
+              "name": "DaysUntilDue",
+              "value": "={{ Math.ceil((new Date($json.DaysUntilDue).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        448
+      ],
+      "id": "8ee85623-4ac9-4125-a12b-65834a1e7313",
+      "name": "Calculate Days Until Due"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bathrooms-rfc-huntington-assist.trycloudflare.com/webhook-test/milestone-complete",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"milestoneValue\": \"{{ $json.MilestoneValue || 0 }}\",\n  \"clientEmail\": \"{{ $json.ClientEmail }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2016,
+        592
+      ],
+      "id": "47ba49a5-203a-4a4c-9817-de6cf45e5a0b",
+      "name": "Trigger WF4 Invoicing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Milestone Check": {
+      "main": [
+        [
+          {
+            "node": "Get Active Projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Active Projects": {
+      "main": [
+        [
+          {
+            "node": "Calculate Days Until Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Milestone Status Switch": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Schedule Review Meeting",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Trigger WF4 Invoicing",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Review Meeting": {
+      "main": [
+        [
+          {
+            "node": "Send Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Audit Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Days Until Due": {
+      "main": [
+        [
+          {
+            "node": "Milestone Status Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "99f2da87-12c4-49f0-965b-7da4d48a56b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
+  },
+  "nodeGroups": [],
+  "id": "2hXuhHVIvo90747j",
+  "tags": []
+}

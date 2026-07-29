@@ -1,0 +1,635 @@
+{
+  "name": "WF5 - Closure, Testimonials & Analytics",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SETUP — WF5 Closure, Testimonials & Analytics\n\n1. Webhook 'Payment Confirmed': triggered by your payment gateway callback or WF4.\n2. Google Sheets 'Mark Project Closed': paste your Projects Sheet ID.\n3. Gmail node: connect Gmail account for the testimonial-request email.\n4. Webhook 'Testimonial Received': register this URL as your feedback form's webhook.\n5. AI Case Study Draft (Groq): add a 'Groq API Auth' Header Auth credential (Authorization: Bearer YOUR_GROQ_KEY).\n6. Slack node: approve the case study before it's published.\n7. Notion node: connect your Notion integration + database ID for the portfolio.",
+        "height": 320,
+        "width": 380
+      },
+      "id": "7790d2e6-d627-48ba-9fd2-b54e5118599d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "payment-confirmed",
+        "options": {}
+      },
+      "id": "41336513-8834-4add-9223-ef8add75205c",
+      "name": "Payment Confirmed Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        400,
+        304
+      ],
+      "webhookId": "443a19f7-7d1d-463f-a5b4-d1479d244496"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZDfVY0EyZ8WoQ8yKQDh_5UnGP-uFeuWjRhlyKT1-3-E",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Projects",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Closed",
+            "ClientEmail": "={{ $json.ClientEmail }}"
+          },
+          "matchingColumns": [
+            "ClientEmail"
+          ],
+          "schema": [
+            {
+              "id": "ProjectId",
+              "displayName": "ProjectId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ProjectName",
+              "displayName": "ProjectName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ClientName",
+              "displayName": "ClientName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ClientEmail",
+              "displayName": "ClientEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DaysUntilDue",
+              "displayName": "DaysUntilDue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c6d237df-4428-4a53-ba67-ddf38ee0cb75",
+      "name": "Mark Project Closed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        848,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.ClientEmail }}",
+        "subject": "Would you share a quick testimonial?",
+        "message": "=<p>Hi Client,</p><p>Thank you for working with me! I'd love a short testimonial — it only takes two minutes:</p><p><a href=\"https://silly-granita-888c58.netlify.app/\" target=\"_blank\">Share your feedback</a></p><p>Thanks again!</p>",
+        "options": {}
+      },
+      "id": "b1274cf5-298f-4203-aeb9-9a964946837f",
+      "name": "Request Testimonial",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1072,
+        304
+      ],
+      "webhookId": "b95cf1b5-6604-41af-bc67-2ee9995c2023",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pjVbyh0H8pQQ8y4l",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "testimonial-submitted",
+        "options": {}
+      },
+      "id": "8e9e53a9-9fad-4a13-aa14-31e029530369",
+      "name": "Testimonial Received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        400,
+        528
+      ],
+      "webhookId": "12e1f34c-1086-46f3-b41b-b30fcbaa332c"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a helpful assistant that drafts professional case studies. Do not use any markdown formatting or asterisks (*). Keep the total length of the generated case study strictly under 1800 characters to fit within database limits.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Project:{{ $json.ProjectName }}.  Testimonial:{{ $('Testimonial Received').item.json.testimonialText }} \"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "2bcf19ae-4b8d-4e30-a6f1-1baef39f32c9",
+      "name": "AI Case Study Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        528
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "V5AGSe3tJsnV2gUE",
+          "name": "E-Signature API Auth"
+        },
+        "groqApi": {
+          "id": "iwJFRDt0Sw2oiSp2",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "user": {
+          "__rl": true,
+          "value": "U0BL2CDL3D1",
+          "mode": "id"
+        },
+        "message": "=Approve this case study for publishing?\n\n{{ $json.choices[0].message.content }}",
+        "approvalOptions": {
+          "values": {
+            "approveLabel": "Publish"
+          }
+        },
+        "options": {}
+      },
+      "id": "91f1675a-868a-4701-b0b5-82d5590937f6",
+      "name": "Approve Case Study",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        528
+      ],
+      "webhookId": "93aca15c-0bfd-4b49-a8e1-b52f4f6cf1f9",
+      "credentials": {
+        "slackApi": {
+          "id": "RszNXLYxVeBHoaCi",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "3abbecd7da5d80baa133ebd71321af50",
+          "mode": "id"
+        },
+        "title": "={{ $('AI Case Study Draft').item.json.choices[0].message.content.slice(0,40) }}",
+        "propertiesUi": {
+          "propertyValues": []
+        },
+        "blockUi": {
+          "blockValues": [
+            {
+              "textContent": "={{ $('AI Case Study Draft').item.json.choices[0].message.content.slice(0, 1900) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "21d29fc8-2ad4-456a-bc83-627783fe9fbc",
+      "name": "Add to Portfolio",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        528
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "XL2rLabUgZ9NJ4OG",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1A5zn9OWkpwDyqKrK0EEDthAPTcisYybePU1vZ0Wed5w",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Analytics",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now }}",
+            "Project": "={{ $('Testimonial Received').item.json.projectName }}",
+            "Earnings": "={{ $json.amount }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project",
+              "displayName": "Project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Earnings",
+              "displayName": "Earnings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bdf4a29e-1403-410a-a252-e61cb208433d",
+      "name": "Update Analytics Dashboard",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        528
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1LLUw7d3K05hcS-I9TORAo3TpKqVgmR1Me6F71Lfot0U"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LLUw7d3K05hcS-I9TORAo3TpKqVgmR1Me6F71Lfot0U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Paid",
+            "InvoiceId": "={{ $json.body.resource.invoice.id }}",
+            "ClientEmail": "={{ $json.body.resource.invoice.primary_recipients[0].billing_info.email_address }}"
+          },
+          "matchingColumns": [
+            "InvoiceId"
+          ],
+          "schema": [
+            {
+              "id": "InvoiceId",
+              "displayName": "InvoiceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ClientEmail",
+              "displayName": "ClientEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PaymentUrl",
+              "displayName": "PaymentUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DueDate",
+              "displayName": "DueDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        304
+      ],
+      "id": "5304f2cc-7a5d-492f-8959-1cc2ffb8dcda",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZDfVY0EyZ8WoQ8yKQDh_5UnGP-uFeuWjRhlyKT1-3-E",
+          "mode": "list",
+          "cachedResultName": "Projects",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZDfVY0EyZ8WoQ8yKQDh_5UnGP-uFeuWjRhlyKT1-3-E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Projects",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ClientName",
+              "lookupValue": "={{ $json.clientName }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        528
+      ],
+      "id": "534c2835-ed83-4c29-8b0b-7465a0ccc41d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FwM7GnDY9nGoiCzf",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Testimonial Received": [
+      {
+        "json": {
+          "clientName": "Marcus Vance",
+          "projectName": "Lumos AI Dashboard Redesign",
+          "rating": 5,
+          "testimonialText": "We needed a sleek, high-conversion dashboard interface for our enterprise AI tool, and the result was exceptional. Outstanding work!",
+          "permission": true,
+          "submittedAt": "2026-07-29T17:01:46.000Z"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Payment Confirmed Webhook": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Project Closed": {
+      "main": [
+        [
+          {
+            "node": "Request Testimonial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testimonial Received": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Case Study Draft": {
+      "main": [
+        [
+          {
+            "node": "Approve Case Study",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Case Study": {
+      "main": [
+        [
+          {
+            "node": "Add to Portfolio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Portfolio": {
+      "main": [
+        [
+          {
+            "node": "Update Analytics Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Mark Project Closed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Case Study Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c0a16fb9-6499-4c33-9ed4-5d47a32f0cce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
+  },
+  "nodeGroups": [],
+  "id": "cp7Wozjxko9DQoal",
+  "tags": []
+}

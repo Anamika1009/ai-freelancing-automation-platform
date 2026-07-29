@@ -1,0 +1,226 @@
+{
+  "name": "WF6 - Client Health & Risk Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SETUP — WF6 Client Risk Monitor\n\n1. Schedule Trigger: runs weekly (default Monday 9am).\n2. Gmail 'Get Client Threads': connect Gmail account; edit the search query to match your client label/folder.\n3. AI Risk Scoring (Groq): add a 'Groq API Auth' Header Auth credential (Authorization: Bearer YOUR_GROQ_KEY).\n4. Slack node: connect Slack account and set your own user/channel for alerts.",
+        "height": 292,
+        "width": 376,
+        "color": "#FDE672"
+      },
+      "id": "8ba0ee5f-6954-4da7-a104-c53ef973fa59",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "4d72f7f2-fe13-4aec-9de2-f8e15a40e32d",
+      "name": "Weekly Health Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {
+          "q": "label:clients newer_than:7d"
+        }
+      },
+      "id": "376de2ba-1ae8-42fa-8962-eb0b82c1ac59",
+      "name": "Get Client Threads",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        224
+      ],
+      "webhookId": "678318e1-61c5-456e-9773-b663b70250f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pjVbyh0H8pQQ8y4l",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"model\": \"llama-3.3-70b-versatile\", \"messages\": [{ \"role\": \"system\", \"content\": \"Analyze this email thread for signs of client dissatisfaction, slow responses, or scope-creep tension. Reply ONLY with JSON: {\\\"risk_score\\\": 0-100, \\\"reason\\\": \\\"string\\\"}\" }, { \"role\": \"user\", \"content\": `{{ $json.snippet }}` } ] }) }}",
+        "options": {}
+      },
+      "id": "6ddb7baa-457b-4e57-a3d1-f92511b46ae8",
+      "name": "AI Risk Scoring",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        848,
+        224
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "V5AGSe3tJsnV2gUE",
+          "name": "E-Signature API Auth"
+        },
+        "groqApi": {
+          "id": "iwJFRDt0Sw2oiSp2",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ JSON.parse($json.choices[0].message.content).risk_score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7acdedf4-5950-4039-90f2-bdff3a929f82",
+      "name": "At Risk?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U0BL2CDL3D1",
+          "mode": "id"
+        },
+        "text": "=At-risk client detected: {{ JSON.parse($json.choices[0].message.content).reason }}",
+        "otherOptions": {}
+      },
+      "id": "8a4fc52f-f9ec-4b1c-a190-992f6e88fd3f",
+      "name": "Alert Freelancer",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1296,
+        224
+      ],
+      "webhookId": "c23ae386-a55a-42f7-80af-f73cba88fc76",
+      "credentials": {
+        "slackApi": {
+          "id": "RszNXLYxVeBHoaCi",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly Health Scan": {
+      "main": [
+        [
+          {
+            "node": "Get Client Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Client Threads": {
+      "main": [
+        [
+          {
+            "node": "AI Risk Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Risk Scoring": {
+      "main": [
+        [
+          {
+            "node": "At Risk?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "At Risk?": {
+      "main": [
+        [
+          {
+            "node": "Alert Freelancer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9787456d-e349-4d3a-980e-0bf07f8c472c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
+  },
+  "nodeGroups": [],
+  "id": "fp4sTTYF7PzxVE68",
+  "tags": []
+}
