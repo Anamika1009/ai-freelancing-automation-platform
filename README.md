@@ -2,7 +2,7 @@
 
 An end-to-end n8n automation system that runs a freelancer's business lifecycle — from first client inquiry to final invoice — with AI doing the heavy lifting on scoring, proposals, and case studies.
 
-![Architecture diagram](./architecture_diagram.png)
+![Architecture diagram](./Architecture-Diagram.png)
 
 ---
 
@@ -32,7 +32,7 @@ An end-to-end n8n automation system that runs a freelancer's business lifecycle 
 
 Six independent n8n workflows, each owning one stage of the lifecycle, sharing a common data layer (Google Sheets + Notion).
 
-![Architecture diagram](./architecture_diagram.png)
+![Architecture diagram](./Architecture-Diagram.png)
 
 **Event flow between workflows:**
 - **WF1 → WF2** — a qualified lead auto-triggers proposal generation
