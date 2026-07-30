@@ -7,13 +7,13 @@
         "height": 400,
         "width": 420
       },
-      "id": "706b53f4-f748-49fe-8103-81230a165fba",
+      "id": "eebe44a2-a503-4e5d-958c-0012c03a20e3",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        7296,
-        2464
+        8768,
+        3296
       ]
     },
     {
@@ -22,13 +22,13 @@
         "path": "proposal-trigger",
         "options": {}
       },
-      "id": "cec6ff69-4561-4f01-81d2-5a217da1caf8",
+      "id": "48e88867-120a-4e75-bc68-f678cd89ba77",
       "name": "Lead Ready Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        7696,
-        2880
+        9168,
+        3712
       ],
       "webhookId": "e83f9ce9-e712-45ae-a6ef-f5a186b2cd58"
     },
@@ -54,13 +54,13 @@
         },
         "options": {}
       },
-      "id": "caa98a22-1d7f-4e59-ad74-4c03ff662497",
+      "id": "86bdd1ec-2270-4de2-a3f8-74d9cf5e1fd2",
       "name": "Get Lead Details",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        7920,
-        2880
+        9392,
+        3712
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -89,13 +89,13 @@
         "jsonBody": "={{ JSON.stringify({ model: \"llama-3.3-70b-versatile\", messages: [ { role: \"system\", content: \"You are a professional freelance consultant writing a client proposal. Output ONLY a clean HTML fragment (no markdown, no code fences, no <html> or <body> tags) using <h2> for section headings and <p> or <ul><li> for body text. Structure the proposal with these sections in this order: Introduction, Understanding Your Needs, Proposed Approach, Timeline, Investment, Next Steps. Freelancer rate card and portfolio summary: [REPLACE WITH YOUR RATE CARD / PORTFOLIO SUMMARY].\" }, { role: \"user\", content: \"Write a proposal for this prospective client. Name: \" + $json.Name + \". Email: \" + $json.Contact + \". Lead source: \" + $json.Source + \". Project details: \" + ($('Lead Ready Webhook').item.json.body.details || \"Not specified - infer reasonable scope from context.\") + \". Budget range: \" + ($('Lead Ready Webhook').item.json.body.budget || \"Not specified\") + \". Timeline: \" + ($('Lead Ready Webhook').item.json.body.timeline || \"Not specified\") } ] }) }}",
         "options": {}
       },
-      "id": "75ffe35f-929f-48e8-a9f8-17d8e5a745dd",
+      "id": "97362f31-f26e-489d-ac88-0f2265b9be98",
       "name": "AI Proposal Draft",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        8144,
-        2880
+        9616,
+        3712
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -122,13 +122,13 @@
         },
         "options": {}
       },
-      "id": "e4b88640-af80-4de4-8296-f6d9efd8ffba",
+      "id": "28ff73f8-c9f8-4628-9943-d01c00bd476e",
       "name": "Approval Request",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        8368,
-        2880
+        9840,
+        3712
       ],
       "webhookId": "43adf9cc-1d94-49cc-b8f4-093e158fc7c6",
       "credentials": {
@@ -161,13 +161,13 @@
         },
         "options": {}
       },
-      "id": "0da99d97-4838-497b-9b09-64a0622fe19d",
+      "id": "f75927b2-efc3-408a-9867-f70482ca8c2a",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        8592,
-        2880
+        10064,
+        3712
       ]
     },
     {
@@ -183,13 +183,13 @@
           }
         }
       },
-      "id": "99a095c6-3758-40da-827b-9fb3c7a9d20b",
+      "id": "8b55736a-3b82-42f4-82d2-a9a8d7543ba9",
       "name": "Send Proposal",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        9040,
-        2688
+        10512,
+        3520
       ],
       "webhookId": "6f5c0f59-c204-4f97-9970-a7fe3b91b106",
       "credentials": {
@@ -201,13 +201,13 @@
     },
     {
       "parameters": {},
-      "id": "c04cb0b0-fad9-4ed2-885e-0e9b1ae023c8",
+      "id": "5d757702-da3d-4db3-90a2-b3be3fa1e725",
       "name": "Log Rejected Draft",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        8816,
-        2976
+        10288,
+        3808
       ]
     },
     {
@@ -249,13 +249,13 @@
         },
         "options": {}
       },
-      "id": "83da385a-ec43-4e09-97ed-237380371bdb",
+      "id": "c2da7b0e-c3b6-4478-926c-1900411f82cf",
       "name": "Create Contract (E-Sign)1",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        9040,
-        2880
+        10512,
+        3712
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -276,10 +276,10 @@
       "type": "n8n-nodes-htmlcsstopdf.htmlcsstopdf",
       "typeVersion": 1,
       "position": [
-        8816,
-        2784
+        10288,
+        3616
       ],
-      "id": "08140cd8-b3fc-4276-ace0-629562a3e4a4",
+      "id": "8f4c2a47-0708-4bd9-a91e-b12d3af6802b",
       "name": "Convert HTML to PDF",
       "credentials": {
         "htmlcsstopdfApi": {
@@ -310,13 +310,13 @@
         },
         "options": {}
       },
-      "id": "564ef566-ad0f-4943-bc2d-5e399a31d1e7",
+      "id": "9d891b3f-1b25-4ab4-9087-8ca794bfbdd9",
       "name": "Get Lead Name",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        8144,
-        3200
+        9616,
+        4032
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -331,13 +331,13 @@
         "path": "contract-signed",
         "options": {}
       },
-      "id": "4ff4e001-6723-4425-8c06-415dfe31dd09",
+      "id": "c067fc4b-8849-4bff-ba60-142ad09dad6f",
       "name": "Contract Signed Callback1",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        7696,
-        3200
+        9168,
+        4032
       ],
       "webhookId": "cf864f8a-80ca-45bb-b259-6bb82ce378ec"
     },
@@ -358,7 +358,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "MilestoneValue": "={{ $json.Budget }}",
-            "Status": "={{ $json.Status }}",
+            "Status": "Active",
             "ClientEmail": "={{ $json.Contact }}",
             "ClientName": "={{ $json.Name }}",
             "ProjectId": "={{ 'PROJ-' + $now.toFormat('yyyyLLdd-HHmmss') }}",
@@ -436,21 +436,20 @@
         },
         "options": {}
       },
-      "id": "9ff39266-2659-46a9-8cba-93a3e9f5694a",
+      "id": "090585c8-08d2-4259-9760-2e741b85a8d0",
       "name": "Create Project Record",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        8368,
-        3200
+        9840,
+        4032
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "FwM7GnDY9nGoiCzf",
           "name": "Google Sheets account"
         }
-      },
-      "notes": "Paste your Projects Sheet ID. ProjectName defaults to a placeholder — edit here or rename manually in the sheet afterward. DaysUntilDue defaults to 14; adjust per project as needed."
+      }
     },
     {
       "parameters": {
@@ -470,7 +469,7 @@
           "value": {
             "row_number": 0,
             "Contact": "={{ JSON.parse($json.body.json).signature_request.signatures[0].signer_email_address }}",
-            "Status": "Completed"
+            "Status": "Complete"
           },
           "matchingColumns": [
             "Contact"
@@ -553,13 +552,13 @@
         },
         "options": {}
       },
-      "id": "832ae143-26f7-418e-8dfd-0c07232ee87c",
+      "id": "e2dafd68-2f32-444e-9b93-dd1a497a2aaf",
       "name": "Update Lead Status",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        7920,
-        3200
+        9392,
+        4032
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -689,7 +688,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "14d2622d-8f55-4581-acad-e36a2c403e76",
+  "versionId": "923e0849-d4f6-4b3c-b656-49342558a3ce",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"

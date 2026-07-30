@@ -7,13 +7,13 @@
         "height": 280,
         "width": 380
       },
-      "id": "26ff7f21-57e4-44a5-8e99-0cb57e34be7e",
+      "id": "f77a37ae-c17d-4271-839d-5655b2796bf9",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        720,
-        112
+        1440,
+        688
       ]
     },
     {
@@ -27,13 +27,13 @@
           ]
         }
       },
-      "id": "8f807d07-b215-489d-a214-8ba33cb1dea0",
+      "id": "13a6ee86-d847-44c5-b973-de42492bc449",
       "name": "Daily Milestone Check",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        1120,
-        448
+        1840,
+        1024
       ]
     },
     {
@@ -50,13 +50,13 @@
         },
         "options": {}
       },
-      "id": "606bd2f3-7cf8-42fd-8924-9ce247c5ccc5",
+      "id": "deac3d5d-a5d5-45b5-8b1b-01448180ed41",
       "name": "Get Active Projects",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1344,
-        448
+        2064,
+        1024
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -102,12 +102,21 @@
                 "conditions": [
                   {
                     "leftValue": "={{ $json.DaysUntilDue }}",
-                    "rightValue": 3,
+                    "rightValue": 2,
                     "operator": {
                       "type": "number",
                       "operation": "lte"
                     },
                     "id": "d5ae07c4-9741-482f-849f-ae36b3b37c08"
+                  },
+                  {
+                    "leftValue": "={{ $json.Status }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "status_not_completed"
                   }
                 ],
                 "combinator": "and"
@@ -139,13 +148,13 @@
         },
         "options": {}
       },
-      "id": "d00eceaf-0885-4bfd-a0a3-e316e22bea28",
+      "id": "91793240-db0a-446f-a558-8f95ceb01237",
       "name": "Milestone Status Switch",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        1792,
-        432
+        2512,
+        1008
       ]
     },
     {
@@ -159,13 +168,13 @@
         "end": "={{ $now.plus({days: 1, hours: 1}) }}",
         "additionalFields": {}
       },
-      "id": "a0764ed0-8f0c-4de5-9a05-53a1c7fedaef",
+      "id": "c20c8326-a680-4f03-a080-97d23b99fa98",
       "name": "Schedule Review Meeting",
       "type": "n8n-nodes-base.googleCalendar",
       "typeVersion": 1.3,
       "position": [
-        2016,
-        304
+        2752,
+        800
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
@@ -176,18 +185,18 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $json.ClientEmail }}",
-        "subject": "=Project update: {{ $json.ProjectName }}",
-        "message": "=Hi {{ $json.ClientName }},\n\nQuick update on the {{ $json.ProjectName }} milestone — status: {{ $json.Status }}.\n\nBest,\nYour Freelancer",
+        "sendTo": "={{ $('Milestone Status Switch').item.json.ClientEmail }}",
+        "subject": "=Project update: {{ $('Milestone Status Switch').item.json.ProjectName }}",
+        "message": "=Hi {{ $('Milestone Status Switch').item.json.ClientName }},\n\nQuick update on the {{ $('Milestone Status Switch').item.json.ProjectName }} milestone — status: {{ $('Milestone Status Switch').item.json.Status }}.\n\nBest,\nYour Freelancer",
         "options": {}
       },
-      "id": "7f1033bb-d547-4431-89b7-9bd14e13d8a4",
+      "id": "0ee56ff6-7052-4d62-a821-c9594fc0cf7c",
       "name": "Send Status Update",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2240,
-        384
+        2960,
+        960
       ],
       "webhookId": "339554dc-2480-4ccc-8c59-db8af126af5a",
       "credentials": {
@@ -199,13 +208,13 @@
     },
     {
       "parameters": {},
-      "id": "76b7daf6-47cf-4a5e-9c34-08c0f23f0bb9",
+      "id": "a4b5c8d5-fa56-4975-b789-5d448e5f0f7b",
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        1120,
-        816
+        1840,
+        1392
       ]
     },
     {
@@ -303,13 +312,13 @@
         },
         "options": {}
       },
-      "id": "09f2fbdb-a197-4fa3-bafc-2a012ddc7c72",
+      "id": "f1d2ad0a-25b3-41c1-9619-9f4499f0e0c6",
       "name": "Log Error to Audit Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1344,
-        816
+        2064,
+        1392
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -336,28 +345,28 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1568,
-        448
+        2288,
+        1024
       ],
-      "id": "8ee85623-4ac9-4125-a12b-65834a1e7313",
+      "id": "b18813a2-4dbc-4de1-85a4-f0e1abebbd28",
       "name": "Calculate Days Until Due"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://bathrooms-rfc-huntington-assist.trycloudflare.com/webhook-test/milestone-complete",
+        "url": "https://samuel-tel-bass-following.trycloudflare.com/webhook-test/milestone-complete",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"milestoneValue\": \"{{ $json.MilestoneValue || 0 }}\",\n  \"clientEmail\": \"{{ $json.ClientEmail }}\"\n}",
+        "jsonBody": "={\n  \"milestoneValue\": \"{{ $('Milestone Status Switch').item.json.MilestoneValue || 0 }}\",\n  \"clientEmail\": \"{{ $('Milestone Status Switch').item.json.ClientEmail }}\"\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2016,
-        592
+        2736,
+        1168
       ],
-      "id": "47ba49a5-203a-4a4c-9817-de6cf45e5a0b",
+      "id": "b147c5c6-58fb-45fc-8836-9ffbbcd6d74e",
       "name": "Trigger WF4 Invoicing"
     }
   ],
@@ -449,7 +458,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "99f2da87-12c4-49f0-965b-7da4d48a56b6",
+  "versionId": "2d07c84d-0c9e-4856-a0ac-cf805d4b743b",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"

@@ -314,7 +314,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://bathrooms-rfc-huntington-assist.trycloudflare.com/webhook-test/proposal-trigger",
+        "url": "https://samuel-tel-bass-following.trycloudflare.com/webhook-test/proposal-trigger",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -442,7 +442,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "37168d29-6e1f-4a67-9e40-cb7638e02fb7",
+  "versionId": "544e2c6b-59cd-4bf5-8bcf-fd274c63fff1",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
