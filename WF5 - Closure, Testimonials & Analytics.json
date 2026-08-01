@@ -172,7 +172,7 @@
         "httpMethod": "POST",
         "path": "testimonial-submitted",
         "options": {
-          "allowedOrigins": "https://silly-granita-888c58.netlify.app"
+          "allowedOrigins": "*"
         }
       },
       "id": "6be1e8dc-f30f-4979-b78f-5b055322a5eb",
@@ -614,7 +614,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "9aa98b08-f6eb-47ab-86e0-5d0b8173ca1b",
+  "versionId": "d41d1ddd-ac90-4aec-b31c-79b71e7cf671",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"

@@ -7,13 +7,13 @@
         "height": 280,
         "width": 380
       },
-      "id": "f77a37ae-c17d-4271-839d-5655b2796bf9",
+      "id": "dda6054d-5c16-45b5-8772-ec9f07d34d5d",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1440,
-        688
+        5120,
+        1616
       ]
     },
     {
@@ -27,13 +27,13 @@
           ]
         }
       },
-      "id": "13a6ee86-d847-44c5-b973-de42492bc449",
+      "id": "5f3f8aab-eedd-4b19-88a6-0226bcdc88ce",
       "name": "Daily Milestone Check",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        1840,
-        1024
+        5520,
+        1952
       ]
     },
     {
@@ -48,15 +48,23 @@
           "value": "Projects",
           "mode": "name"
         },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Completed"
+            }
+          ]
+        },
         "options": {}
       },
-      "id": "deac3d5d-a5d5-45b5-8b1b-01448180ed41",
+      "id": "e59bf622-08fb-4bf7-bcc9-80a35312878a",
       "name": "Get Active Projects",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2064,
-        1024
+        5744,
+        1952
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -86,6 +94,15 @@
                       "operation": "lt"
                     },
                     "id": "1e5e965d-0a39-409b-b3d8-a1b057cd9e4c"
+                  },
+                  {
+                    "leftValue": "={{ $json.Status }}",
+                    "rightValue": "Active",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "status_active_overdue"
                   }
                 ],
                 "combinator": "and"
@@ -111,10 +128,10 @@
                   },
                   {
                     "leftValue": "={{ $json.Status }}",
-                    "rightValue": "3",
+                    "rightValue": "Active",
                     "operator": {
                       "type": "string",
-                      "operation": "notEquals"
+                      "operation": "equals"
                     },
                     "id": "status_not_completed"
                   }
@@ -148,13 +165,13 @@
         },
         "options": {}
       },
-      "id": "91793240-db0a-446f-a558-8f95ceb01237",
+      "id": "0f6496c6-255a-46c5-a00f-6ec58d9a4614",
       "name": "Milestone Status Switch",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        2512,
-        1008
+        6192,
+        1936
       ]
     },
     {
@@ -168,13 +185,13 @@
         "end": "={{ $now.plus({days: 1, hours: 1}) }}",
         "additionalFields": {}
       },
-      "id": "c20c8326-a680-4f03-a080-97d23b99fa98",
+      "id": "193b5af4-2d58-4d0d-beca-154d067b9660",
       "name": "Schedule Review Meeting",
       "type": "n8n-nodes-base.googleCalendar",
       "typeVersion": 1.3,
       "position": [
-        2752,
-        800
+        6432,
+        1728
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
@@ -190,13 +207,13 @@
         "message": "=Hi {{ $('Milestone Status Switch').item.json.ClientName }},\n\nQuick update on the {{ $('Milestone Status Switch').item.json.ProjectName }} milestone — status: {{ $('Milestone Status Switch').item.json.Status }}.\n\nBest,\nYour Freelancer",
         "options": {}
       },
-      "id": "0ee56ff6-7052-4d62-a821-c9594fc0cf7c",
+      "id": "3564afe1-331d-40e6-9d58-ecadceceec11",
       "name": "Send Status Update",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2960,
-        960
+        6640,
+        1888
       ],
       "webhookId": "339554dc-2480-4ccc-8c59-db8af126af5a",
       "credentials": {
@@ -208,13 +225,13 @@
     },
     {
       "parameters": {},
-      "id": "a4b5c8d5-fa56-4975-b789-5d448e5f0f7b",
+      "id": "aef51ecb-5cea-40c9-abad-222c1299e244",
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        1840,
-        1392
+        5520,
+        2320
       ]
     },
     {
@@ -312,13 +329,13 @@
         },
         "options": {}
       },
-      "id": "f1d2ad0a-25b3-41c1-9619-9f4499f0e0c6",
+      "id": "1a99cc61-9c76-45cc-9f73-9f666a2d7abd",
       "name": "Log Error to Audit Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2064,
-        1392
+        5744,
+        2320
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -345,16 +362,16 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2288,
-        1024
+        5968,
+        1952
       ],
-      "id": "b18813a2-4dbc-4de1-85a4-f0e1abebbd28",
+      "id": "4060ee9a-bcf0-42cf-b882-66a82cf020f1",
       "name": "Calculate Days Until Due"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://samuel-tel-bass-following.trycloudflare.com/webhook-test/milestone-complete",
+        "url": "https://classic-looking-regulations-boolean.trycloudflare.com/webhook-test/milestone-complete",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"milestoneValue\": \"{{ $('Milestone Status Switch').item.json.MilestoneValue || 0 }}\",\n  \"clientEmail\": \"{{ $('Milestone Status Switch').item.json.ClientEmail }}\"\n}",
@@ -363,10 +380,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2736,
-        1168
+        6416,
+        2096
       ],
-      "id": "b147c5c6-58fb-45fc-8836-9ffbbcd6d74e",
+      "id": "bbfd0aa1-cd56-4f50-8322-bd23d68397fd",
       "name": "Trigger WF4 Invoicing"
     }
   ],
@@ -396,7 +413,13 @@
     },
     "Milestone Status Switch": {
       "main": [
-        [],
+        [
+          {
+            "node": "Send Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Schedule Review Meeting",
@@ -458,7 +481,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "2d07c84d-0c9e-4856-a0ac-cf805d4b743b",
+  "versionId": "80927590-7d26-4140-8cf3-f626564677b3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ed5a20aeb5fe25a2f6586eab75b4f7aa760c01ba5332404c3410108515ee0aa7"
